@@ -25,7 +25,7 @@ Aplicación web Full Stack desacoplada desarrollada como Proyecto Final de **Pro
 
 - **Repositorio Monorepo:** `https://github.com/GuillenGA/Aplicacion-Web-Full-Stack-con-Vue-3`
 - **Front-End (GitHub Pages):** `https://guillenga.github.io/Aplicacion-Web-Full-Stack-con-Vue-3/`
-- **Back-End (API pública):** `https://TU-DOMINIO.alwaysdata.net/api`
+- **Back-End (API pública):** `https://agenda-gabriel.alwaysdata.net/api`
 
 ---
 
