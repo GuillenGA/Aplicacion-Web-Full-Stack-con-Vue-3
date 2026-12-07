@@ -14,8 +14,8 @@ Aplicación web Full Stack desacoplada desarrollada como Proyecto Final de **Pro
 
 | Integrante | Usuario de GitHub | Rol / Responsabilidad |
 | :--- | :--- | :--- |
-| Integrante 1 | `@usuario1` | Back-End (Autenticación, BD, PDO, Seguridad) |
-| Integrante 2 | `@usuario2` | Back-End (CRUD Contactos, Subida de Imágenes, Despliegue) |
+| Sebastian Ali Fernandez Culebro | `@zombei122S` | Back-End (Autenticación, BD, PDO, Seguridad) |
+| Gabriel | `@usuario2` | Back-End (CRUD Contactos, Subida de Imágenes, Despliegue) |
 | Integrante 3 | `@usuario3` | Front-End (Vue Router, Pinia, Vistas de Autenticación y Perfil) |
 | Integrante 4 | `@usuario4` | Front-End (CRUD Contactos, Validaciones, Diseño y GitHub Pages) |
 
