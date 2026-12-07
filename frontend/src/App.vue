@@ -13,15 +13,9 @@ const authStore = useAuthStore()
     <main :class="authStore.isAuthenticated ? 'app-main' : 'auth-main'">
       <RouterView />
     </main>
-        <main :class="authStore.isAuthenticated ? 'app-main' : 'auth-main'">
-      <RouterView />
-    </main>
     <footer style="text-align: center; padding: 1.25rem; font-size: 0.85rem; color: var(--text-muted); border-top: 1px solid var(--border-color); background: var(--bg-surface);">
       Agenda de Contactos Full Stack — Proyecto Final Programación Web (Vue 3 + PHP + MySQL)
     </footer>
-    <ToastContainer />
-  </div>
-</template>
     <ToastContainer />
   </div>
 </template>
