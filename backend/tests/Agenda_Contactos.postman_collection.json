@@ -1,0 +1,833 @@
+{
+    "info": {
+        "name": "Agenda de Contactos — API REST",
+        "description": "Colección de pruebas manuales de la API REST (PHP + PDO + MySQL).\n\n1. Ajusta la variable `baseUrl`.\n2. Ejecuta *Registrar usuario* y *Login* (el token se guarda en `token`).\n3. Ejecuta el resto de peticiones en orden.\n\nDocumentación completa en `backend/README.md`.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "auth": {
+        "type": "bearer",
+        "bearer": [
+            {
+                "key": "token",
+                "value": "{{token}}",
+                "type": "string"
+            }
+        ]
+    },
+    "variable": [
+        {
+            "key": "baseUrl",
+            "value": "https://agenda-gabriel.alwaysdata.net/api"
+        },
+        {
+            "key": "usuario",
+            "value": "prueba_postman"
+        },
+        {
+            "key": "password",
+            "value": "Secreta123"
+        },
+        {
+            "key": "token",
+            "value": ""
+        },
+        {
+            "key": "contactoId",
+            "value": ""
+        }
+    ],
+    "item": [
+        {
+            "name": "1. Autenticación",
+            "item": [
+                {
+                    "name": "Registrar usuario",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/registrar.php",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "registrar.php"
+                            ]
+                        },
+                        "description": "Registra un usuario. `foto` es opcional (JPG, PNG o WEBP, máx. 5 MB): selecciona un archivo para probar la subida.",
+                        "auth": {
+                            "type": "noauth"
+                        },
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "nombre_de_usuario",
+                                    "value": "{{usuario}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "password",
+                                    "value": "{{password}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "foto",
+                                    "type": "file",
+                                    "src": [],
+                                    "description": "Opcional: selecciona una imagen"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Usuario creado (201) o ya existente (409)\", () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Registrar usuario — contraseña corta (400)",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/registrar.php",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "registrar.php"
+                            ]
+                        },
+                        "description": "Validación: la contraseña debe tener al menos 6 caracteres.",
+                        "auth": {
+                            "type": "noauth"
+                        },
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "nombre_de_usuario",
+                                    "value": "otro_usuario",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "password",
+                                    "value": "123",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Código HTTP 400\", () => pm.response.to.have.status(400));",
+                                    "pm.test(\"Respuesta JSON estándar\", () => pm.expect(pm.response.json()).to.have.property(\"success\"));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Login",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/login.php",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "login.php"
+                            ]
+                        },
+                        "description": "Inicia sesión y guarda el token en la variable de colección `token`.",
+                        "auth": {
+                            "type": "noauth"
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"nombre_de_usuario\": \"{{usuario}}\",\n    \"password\": \"{{password}}\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                                    "pm.test(\"Respuesta JSON estándar\", () => pm.expect(pm.response.json()).to.have.property(\"success\"));",
+                                    "const json = pm.response.json();",
+                                    "pm.test(\"Token de 64 caracteres hexadecimales\", () => pm.expect(json.token).to.match(/^[a-f0-9]{64}$/));",
+                                    "pm.collectionVariables.set(\"token\", json.token);"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Login — credenciales incorrectas (401)",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/login.php",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "login.php"
+                            ]
+                        },
+                        "description": "Debe responder 401 sin revelar si el usuario existe.",
+                        "auth": {
+                            "type": "noauth"
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"nombre_de_usuario\": \"{{usuario}}\",\n    \"password\": \"incorrecta\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Código HTTP 401\", () => pm.response.to.have.status(401));",
+                                    "pm.test(\"Respuesta JSON estándar\", () => pm.expect(pm.response.json()).to.have.property(\"success\"));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Perfil",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/perfil.php",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "perfil.php"
+                            ]
+                        },
+                        "description": "Devuelve el perfil del usuario autenticado."
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                                    "pm.test(\"Respuesta JSON estándar\", () => pm.expect(pm.response.json()).to.have.property(\"success\"));",
+                                    "pm.test(\"Devuelve el usuario de la sesión\", () => pm.expect(pm.response.json().data.nombre_de_usuario).to.eql(pm.collectionVariables.get(\"usuario\")));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Perfil — sin token (401)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/perfil.php",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "perfil.php"
+                            ]
+                        },
+                        "description": "Ruta protegida: sin token debe responder 401.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Código HTTP 401\", () => pm.response.to.have.status(401));",
+                                    "pm.test(\"Respuesta JSON estándar\", () => pm.expect(pm.response.json()).to.have.property(\"success\"));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Editar perfil",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/editar.php",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "editar.php"
+                            ]
+                        },
+                        "description": "Actualiza el nombre de usuario; `password` y `foto` son opcionales.",
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "nombre_de_usuario",
+                                    "value": "{{usuario}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "foto",
+                                    "type": "file",
+                                    "src": [],
+                                    "description": "Opcional: nueva foto de perfil"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                                    "pm.test(\"Respuesta JSON estándar\", () => pm.expect(pm.response.json()).to.have.property(\"success\"));"
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "2. Contactos",
+            "item": [
+                {
+                    "name": "Crear contacto",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/contactos/crear.php",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "contactos",
+                                "crear.php"
+                            ]
+                        },
+                        "description": "Crea un contacto. **Selecciona una imagen en `foto`** (obligatoria). Guarda el id en `contactoId`.",
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "nombre",
+                                    "value": "Ana",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "apellido",
+                                    "value": "López",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "telefono",
+                                    "value": "9611234567",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "email",
+                                    "value": "ana@correo.com",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "direccion",
+                                    "value": "Av. Central #123",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "notas",
+                                    "value": "Creado desde Postman",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "foto",
+                                    "type": "file",
+                                    "src": [],
+                                    "description": "Obligatoria: selecciona una imagen JPG, PNG o WEBP"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Código HTTP 201\", () => pm.response.to.have.status(201));",
+                                    "pm.test(\"Respuesta JSON estándar\", () => pm.expect(pm.response.json()).to.have.property(\"success\"));",
+                                    "const json = pm.response.json();",
+                                    "pm.test(\"Devuelve id y URL de la foto\", () => { pm.expect(json.data.id).to.be.above(0); pm.expect(json.data.foto).to.include(\"/uploads/contactos/\"); });",
+                                    "pm.collectionVariables.set(\"contactoId\", json.data.id);"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Crear contacto — sin foto (400)",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/contactos/crear.php",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "contactos",
+                                "crear.php"
+                            ]
+                        },
+                        "description": "Validación: la foto es obligatoria.",
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "nombre",
+                                    "value": "Sin Foto",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "telefono",
+                                    "value": "9611234567",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Código HTTP 400\", () => pm.response.to.have.status(400));",
+                                    "pm.test(\"Respuesta JSON estándar\", () => pm.expect(pm.response.json()).to.have.property(\"success\"));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Crear contacto — teléfono inválido (400)",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/contactos/crear.php",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "contactos",
+                                "crear.php"
+                            ]
+                        },
+                        "description": "Validación del formato de teléfono.",
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "nombre",
+                                    "value": "Ana",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "telefono",
+                                    "value": "abc",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Código HTTP 400\", () => pm.response.to.have.status(400));",
+                                    "pm.test(\"Respuesta JSON estándar\", () => pm.expect(pm.response.json()).to.have.property(\"success\"));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Listar contactos",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/contactos/listar.php",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "contactos",
+                                "listar.php"
+                            ]
+                        },
+                        "description": "Lista solo los contactos del usuario autenticado."
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                                    "pm.test(\"Respuesta JSON estándar\", () => pm.expect(pm.response.json()).to.have.property(\"success\"));",
+                                    "pm.test(\"data es un arreglo\", () => pm.expect(pm.response.json().data).to.be.an(\"array\"));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Detalle de contacto",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/contactos/detalle.php?id={{contactoId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "contactos",
+                                "detalle.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "id",
+                                    "value": "{{contactoId}}"
+                                }
+                            ]
+                        },
+                        "description": "Obtiene un contacto por id."
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                                    "pm.test(\"Respuesta JSON estándar\", () => pm.expect(pm.response.json()).to.have.property(\"success\"));",
+                                    "pm.test(\"Devuelve el contacto solicitado\", () => pm.expect(String(pm.response.json().data.id)).to.eql(String(pm.collectionVariables.get(\"contactoId\"))));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Detalle — id inválido (400)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/contactos/detalle.php?id=abc",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "contactos",
+                                "detalle.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "id",
+                                    "value": "abc"
+                                }
+                            ]
+                        },
+                        "description": "Validación: el id debe ser un entero positivo."
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Código HTTP 400\", () => pm.response.to.have.status(400));",
+                                    "pm.test(\"Respuesta JSON estándar\", () => pm.expect(pm.response.json()).to.have.property(\"success\"));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Actualizar contacto",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/contactos/actualizar.php",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "contactos",
+                                "actualizar.php"
+                            ]
+                        },
+                        "description": "Actualiza el contacto. `foto` es opcional: si no se envía se conserva la anterior.",
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "id",
+                                    "value": "{{contactoId}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "nombre",
+                                    "value": "Ana María",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "apellido",
+                                    "value": "López",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "telefono",
+                                    "value": "9611234567",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "email",
+                                    "value": "ana@correo.com",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "foto",
+                                    "type": "file",
+                                    "src": [],
+                                    "description": "Opcional: nueva foto"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                                    "pm.test(\"Respuesta JSON estándar\", () => pm.expect(pm.response.json()).to.have.property(\"success\"));",
+                                    "pm.test(\"Nombre actualizado\", () => pm.expect(pm.response.json().data.nombre).to.eql(\"Ana María\"));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Eliminar contacto",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/contactos/eliminar.php",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "contactos",
+                                "eliminar.php"
+                            ]
+                        },
+                        "description": "Elimina el contacto y su imagen asociada.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"id\": \"{{contactoId}}\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                                    "pm.test(\"Respuesta JSON estándar\", () => pm.expect(pm.response.json()).to.have.property(\"success\"));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Detalle — contacto eliminado (404)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/contactos/detalle.php?id={{contactoId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "contactos",
+                                "detalle.php"
+                            ],
+                            "query": [
+                                {
+                                    "key": "id",
+                                    "value": "{{contactoId}}"
+                                }
+                            ]
+                        },
+                        "description": "Después de eliminarlo, el contacto ya no existe."
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Código HTTP 404\", () => pm.response.to.have.status(404));",
+                                    "pm.test(\"Respuesta JSON estándar\", () => pm.expect(pm.response.json()).to.have.property(\"success\"));"
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "3. Cierre de sesión",
+            "item": [
+                {
+                    "name": "Logout",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/logout.php",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "logout.php"
+                            ]
+                        },
+                        "description": "Invalida el token en la base de datos.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                                    "pm.test(\"Respuesta JSON estándar\", () => pm.expect(pm.response.json()).to.have.property(\"success\"));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Perfil — token invalidado (401)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/perfil.php",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "perfil.php"
+                            ]
+                        },
+                        "description": "Después del logout el token ya no es válido."
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Código HTTP 401\", () => pm.response.to.have.status(401));",
+                                    "pm.test(\"Respuesta JSON estándar\", () => pm.expect(pm.response.json()).to.have.property(\"success\"));"
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}
