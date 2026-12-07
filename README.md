@@ -10,13 +10,11 @@ Aplicación web Full Stack desacoplada desarrollada como Proyecto Final de **Pro
 
 ## Integrantes del Equipo
 
-> **Nota:** Completa esta tabla con los datos reales de cada integrante antes de la entrega final.
-
 | Integrante | Usuario de GitHub | Rol / Responsabilidad |
 | :--- | :--- | :--- |
 | Gabriel Alejandro Cruz Guillén | `@GuillenGA` | Arquitectura Full Stack, Base de Datos, API REST y Despliegue |
 | Sebastian Ali Fernandez Culebro | `@zombei122S` | Front-End (Vue 3, Vistas, Diseño y Mejoras UI/UX) |
-| Ricardo *(por completar)* | `@usuario` | Back-End (PHP, Seguridad, Documentación y Pruebas API) |
+| Ricardo Francisco Pinto Velasco | `@RicardoPVX` | Back-End (PHP, Seguridad, Documentación y Pruebas API) |
 
 ---
 
