@@ -124,12 +124,21 @@ onMounted(() => {
 
           <div class="detail-item">
             <div class="detail-label">Teléfono</div>
-            <div class="detail-value">{{ contact.telefono }}</div>
+            <div class="detail-value">
+              <a :href="`tel:${contact.telefono}`" style="color: var(--primary); font-weight: 600">
+                {{ contact.telefono }}
+              </a>
+            </div>
           </div>
 
           <div class="detail-item">
             <div class="detail-label">Correo electrónico</div>
-            <div class="detail-value">{{ contact.email || 'No especificado' }}</div>
+                        <div class="detail-value">
+              <a v-if="contact.email" :href="`mailto:${contact.email}`" style="color: var(--primary); font-weight: 600">
+                {{ contact.email }}
+              </a>
+              <span v-else>No especificado</span>
+            </div>
           </div>
 
           <div class="detail-item full-width">
