@@ -1,0 +1,11 @@
+# Carpeta de imágenes subidas por los usuarios.
+# Solo debe servir imágenes: se bloquea cualquier script que llegara a existir aquí.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule \.(php[0-9]?|phtml|phar|pl|py|cgi|sh|htaccess)$ - [F,NC]
+</IfModule>
+
+# Evita que el navegador interprete las imágenes como otro tipo de contenido
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>

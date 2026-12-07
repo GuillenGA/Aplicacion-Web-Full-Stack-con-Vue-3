@@ -1,0 +1,6 @@
+# Los archivos de configuración solo se incluyen desde PHP (require_once);
+# nunca deben ser accesibles directamente por HTTP.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^ - [F]
+</IfModule>
