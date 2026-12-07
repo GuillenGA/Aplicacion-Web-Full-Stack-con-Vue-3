@@ -3,6 +3,24 @@
  * Funciones auxiliares para respuestas JSON, sanitización y subida segura de imágenes.
  */
 
+/**
+ * Manejador global: cualquier excepción o error no capturado (por ejemplo, un TypeError
+ * provocado por datos manipulados) responde con JSON genérico en lugar de una página vacía,
+ * sin exponer detalles internos al cliente.
+ */
+set_exception_handler(static function (Throwable $e): void {
+    error_log('Excepción no controlada: ' . $e->getMessage() . ' en ' . $e->getFile() . ':' . $e->getLine());
+    if (!headers_sent()) {
+        header('Content-Type: application/json; charset=UTF-8');
+    }
+    http_response_code(500);
+    echo json_encode([
+        'success' => false,
+        'message' => 'Error interno del servidor.'
+    ], JSON_UNESCAPED_UNICODE);
+    exit;
+});
+
 function responderJson(array $payload, int $statusCode = 200): void
 {
     http_response_code($statusCode);
@@ -36,21 +54,31 @@ function leerCuerpoJson(): array
     return $decoded;
 }
 
-function sanitizarTexto(?string $valor): string
+/**
+ * Convierte un valor recibido del cliente a cadena de forma segura.
+ * Rechaza arreglos u objetos (ej. campo[]=x) devolviendo cadena vacía.
+ */
+function obtenerCadena($valor): string
 {
-    if ($valor === null) {
+    if ($valor === null || !is_scalar($valor)) {
         return '';
     }
-    $limpio = html_entity_decode(trim($valor), ENT_QUOTES, 'UTF-8');
+    return (string)$valor;
+}
+
+function sanitizarTexto($valor): string
+{
+    $texto = obtenerCadena($valor);
+    if ($texto === '') {
+        return '';
+    }
+    $limpio = html_entity_decode(trim($texto), ENT_QUOTES, 'UTF-8');
     return htmlspecialchars($limpio, ENT_QUOTES, 'UTF-8');
 }
 
-function sanitizarEmail(?string $valor): string
+function sanitizarEmail($valor): string
 {
-    if ($valor === null) {
-        return '';
-    }
-    return trim($valor);
+    return trim(obtenerCadena($valor));
 }
 
 /**

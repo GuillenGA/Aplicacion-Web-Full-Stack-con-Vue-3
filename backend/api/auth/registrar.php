@@ -6,7 +6,7 @@ require_once __DIR__ . '/../config/helpers.php';
 exigirMetodo('POST');
 
 $nombreUsuario = sanitizarTexto($_POST['nombre_de_usuario'] ?? '');
-$password = (string)($_POST['password'] ?? '');
+$password = obtenerCadena($_POST['password'] ?? '');
 
 if ($nombreUsuario === '' || trim($password) === '') {
     responderJson([

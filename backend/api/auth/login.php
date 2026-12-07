@@ -7,7 +7,7 @@ exigirMetodo('POST');
 
 $input = leerCuerpoJson();
 $nombreUsuario = sanitizarTexto($input['nombre_de_usuario'] ?? '');
-$password = (string)($input['password'] ?? '');
+$password = obtenerCadena($input['password'] ?? '');
 
 if ($nombreUsuario === '' || $password === '') {
     responderJson([

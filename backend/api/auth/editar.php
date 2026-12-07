@@ -7,7 +7,7 @@ exigirMetodo('POST');
 $usuarioActual = autenticarUsuario($pdo);
 
 $nombreUsuario = sanitizarTexto($_POST['nombre_de_usuario'] ?? '');
-$passwordNuevo = (string)($_POST['password'] ?? '');
+$passwordNuevo = obtenerCadena($_POST['password'] ?? '');
 
 if ($nombreUsuario === '') {
     responderJson([
