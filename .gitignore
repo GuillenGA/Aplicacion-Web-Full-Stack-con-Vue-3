@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+
+# Build output
+frontend/dist/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor & OS
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Environment variables
+.env
+.env.local
+backend/.env
+
+# Uploaded user/contact images (keep directories via .gitkeep)
+backend/api/uploads/usuarios/*
+!backend/api/uploads/usuarios/.gitkeep
+backend/api/uploads/contactos/*
+!backend/api/uploads/contactos/.gitkeep
