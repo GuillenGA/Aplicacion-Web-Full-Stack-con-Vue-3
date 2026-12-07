@@ -44,7 +44,11 @@ Aplicación web Full Stack desacoplada desarrollada como Proyecto Final de **Pro
 │   │   └── views/                 # Login, Registro, Listado, Detalle, Crear/Editar, Perfil
 │   └── vite.config.js             # base: './' para GitHub Pages
 ├── backend/
+│   ├── README.md                  # Documentación detallada de la API REST
 │   ├── database.sql               # Script SQL de tablas usuarios y contactos
+│   ├── tests/
+│   │   ├── api_test.php           # Pruebas automatizadas de la API (PHP CLI)
+│   │   └── Agenda_Contactos.postman_collection.json
 │   └── api/
 │       ├── .htaccess              # Preserva Authorization header en Apache
 │       ├── auth/
@@ -60,11 +64,13 @@ Aplicación web Full Stack desacoplada desarrollada como Proyecto Final de **Pro
 │       │   ├── actualizar.php
 │       │   └── eliminar.php
 │       ├── config/
+│       │   ├── .htaccess          # Bloquea el acceso HTTP directo a la configuración
 │       │   ├── cors.php
 │       │   ├── database.php
 │       │   ├── auth.php
 │       │   └── helpers.php
 │       └── uploads/
+│           ├── .htaccess          # Impide ejecutar scripts dentro de uploads/
 │           ├── usuarios/
 │           └── contactos/
 └── README.md
@@ -116,6 +122,8 @@ Edita `frontend/public/config.json` para apuntar a tu API (local o en producció
 
 ## Endpoints de la API REST
 
+> La documentación completa (campos, reglas de validación, ejemplos `curl`, respuestas y códigos de error) está en [`backend/README.md`](backend/README.md).
+
 | Método | Endpoint | Formato | Descripción |
 | :--- | :--- | :--- | :--- |
 | `POST` | `/api/auth/login.php` | `application/json` | Inicia sesión y genera token con expiración (24 h) |
@@ -128,6 +136,18 @@ Edita `frontend/public/config.json` para apuntar a tu API (local o en producció
 | `POST` | `/api/contactos/crear.php` | `multipart/form-data` | Crea contacto (`nombre`, `telefono`, `foto` obligatorios) |
 | `POST` | `/api/contactos/actualizar.php` | `multipart/form-data` | Actualiza contacto (`foto` opcional; conserva la anterior) |
 | `POST` | `/api/contactos/eliminar.php` | `application/json` + Token | Elimina contacto del usuario y su imagen asociada |
+
+---
+
+## Pruebas de la API
+
+- **Automatizadas:** `php backend/tests/api_test.php <URL_BASE_API>` ejecuta 49 pruebas del flujo completo (registro, login, perfil, CRUD de contactos, validaciones, aislamiento entre usuarios, seguridad y logout).
+
+```bash
+php backend/tests/api_test.php https://agenda-gabriel.alwaysdata.net/api
+```
+
+- **Manuales:** importa `backend/tests/Agenda_Contactos.postman_collection.json` en Postman; el token y el id del contacto se guardan automáticamente en variables de la colección.
 
 ---
 
@@ -145,6 +165,6 @@ Edita `frontend/public/config.json` para apuntar a tu API (local o en producció
 10. **Subida de imagen de usuario:** `backend/api/config/helpers.php` (`guardarImagenSubida(..., 'usuarios')`) + `ProfileView.vue` / `RegisterView.vue`.
 11. **Subida de imagen de contacto:** `backend/api/contactos/crear.php` / `actualizar.php` + `ContactFormView.vue`.
 12. **Validaciones:** `frontend/src/utils/validators.js` + validaciones en endpoints PHP.
-13. **Sanitización y seguridad:** `sanitizarTexto()` (`htmlspecialchars`) en `helpers.php` y bloques `try/catch (PDOException)` sin exponer errores SQL.
+13. **Sanitización y seguridad:** `sanitizarTexto()` (`htmlspecialchars`) en `helpers.php`, bloques `try/catch (PDOException)` sin exponer errores SQL, cabeceras de seguridad en `cors.php` y reglas `.htaccess` en `config/` y `uploads/`.
 14. **Protección de rutas y aislamiento:** `backend/api/config/auth.php`, consultas `WHERE id = :id AND usuario_id = :usuario_id` y guards en `frontend/src/router/index.js`.
 15. **Publicación real:** Captura de la app en GitHub Pages con DevTools (Network) mostrando las peticiones hacia la URL pública del Back-End.
